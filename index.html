@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoundVoulme</title>
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f1f1f1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+  text-align:center;
+  transition: background 0.5s;
+  overflow-x:hidden;
+}
+#logo {
+  font-size:48px;
+  font-weight:bold;
+  background: linear-gradient(90deg, #8a2be2, #ff69b4, #ffffff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 2px 2px rgba(0,0,0,0.2);
+  margin-bottom:15px;
+  transition: all 0.5s;
+  animation: logoPulse 2s infinite alternate;
+}
+@keyframes logoPulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.3); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.track-btn {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:6px 0;
+  padding:10px 15px;
+  background:#7a7a7a;
+  color:white;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  width:220px;
+  transition: all 0.3s;
+}
+.track-btn img { width:50px; height:50px; border-radius:50%; object-fit:cover; }
+.track-btn.active img { animation: dance 0.5s infinite; }
+@keyframes dance {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(-10deg); }
+  50% { transform: translateY(10px) rotate(10deg); }
+  75% { transform: translateY(-10px) rotate(-10deg); }
+}
+.mute-btn {
+  margin-top:20px;
+  padding:12px 20px;
+  background:#bfbfbf;
+  color:#000;
+  border-radius:10px;
+  text-decoration:none;
+  font-size:18px;
+  font-weight:600;
+  cursor:pointer;
+}
+.mute-btn.active { background:#4CAF50; color:#fff; }
+#adminBtn {
+  margin-top:40px;
+  padding:12px 20px;
+  background:#ff69b4;
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+  cursor:pointer;
+}
+#adminPanel { display:none; margin-top:20px; flex-direction:column; align-items:center; gap:10px; }
+.themeBtn { padding:10px 15px; margin:5px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; color:white; }
+#gamesMenu { display:none; flex-direction:column; align-items:center; gap:15px; margin-top:20px; }
+.gameBtn { padding:12px 20px; background:#4CAF50; color:white; border:none; border-radius:10px; cursor:pointer; font-size:18px; display:flex; align-items:center; gap:5px; margin-top:10px; }
+#maxBtn img { animation: pulse 1.5s infinite; }
+#temuBtn img { animation: temuAnimate 2s infinite; }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes temuAnimate { 0% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.2) rotate(15deg); } 100% { transform: scale(1) rotate(0deg); } }
+
+/* MAX Overlay */
+#overlay {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100vw; height:100vh;
+  background:rgba(0,0,0,0.85);
+  z-index:1000;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:white;
+}
+#installBarContainer { position:relative; width:70%; height:40px; background:#333; border-radius:10px; overflow:hidden; margin-top:20px; }
+#installBar { height:100%; width:0%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; color:white; background:green; transition: background 0.3s; }
+.stopBtn { position:absolute; padding:10px 15px; background:red; color:white; border:none; border-radius:8px; cursor:pointer; z-index:1001; }
+
+/* TEMU Overlay */
+#temuOverlay {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100vw; height:100vh;
+  background:rgba(0,0,0,0.85);
+  z-index:1000;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:white;
+}
+#temuOverlay img { width:120px; height:120px; margin-bottom:15px; }
+#temuForm { display:none; flex-direction:column; gap:10px; }
+#temuForm input, #temuForm button { padding:10px; border-radius:8px; border:none; }
+#temuForm button { background:#4CAF50; color:white; cursor:pointer; }
+
+/* CMD LINE */
+#cmdPanel { display:none; flex-direction:column; gap:10px; margin-top:10px; }
+#cmdInput { padding:10px; border-radius:8px; border:none; width:200px; }
+
+/* Снежинки */
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: white;
+  font-size: 1em;
+  user-select: none;
+  z-index:9999;
+  pointer-events:none;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(100vh) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<div id="logo">SoundVoulme</div>
+<h1>Выберите трек</h1>
+
+<button class="track-btn" data-src="music1.mp3"><img src="track1.png" alt=""> Трек 1</button>
+<button class="track-btn" data-src="music2.mp3"><img src="track2.png" alt=""> Трек 2</button>
+<button class="track-btn" data-src="music3.mp3"><img src="track3.png" alt=""> Трек 3</button>
+<button class="track-btn" data-src="music4.mp3"><img src="track4.png" alt=""> Трек 4</button>
+<button class="track-btn" data-src="music5.mp3" ><img src="track5.png" alt=""> Трек 5</button>
+<button class="track-btn" data-src="music6.mp3" id="track6"><img src="track6.png" alt=""> Трек 6</button>
+
+<a class="mute-btn" id="muteBtn" href="#">заглушить 🔈</a>
+<button id="adminBtn">Функции админа</button>
+
+<div id="adminPanel">
+  <input type="text" id="adminPass" placeholder="Введите пароль">
+  <button id="confirmBtn">Подтвердить</button>
+  <div id="themeControls" style="display:none;">
+    <button class="themeBtn" style="background:#8a2be2" data-bg="#f1e6ff" data-logo="#8a2be2">Фиолетовый</button>
+    <button class="themeBtn" style="background:#ff69b4" data-bg="#ffe6f0" data-logo="#ff69b4">Розовый</button>
+    <button class="themeBtn" style="background:#ffffff;color:#000" data-bg="#ffffff" data-logo="#ffffff">Белый</button>
+    <button class="themeBtn" style="background:#00bfff" data-bg="#e0f7ff" data-logo="#00bfff">Голубой</button>
+    <button class="themeBtn" style="background:#32cd32" data-bg="#e6ffe6" data-logo="#32cd32">Зелёный</button>
+    <button class="themeBtn" style="background:#ff0000" id="christmasBtn">Новогодняя тема</button>
+  </div>
+  <div id="cmdPanel">
+    <input type="text" id="cmdInput" placeholder="Введите команду...">
+    <button id="cmdEnter" style="padding:10px 15px; border-radius:8px; border:none; background:#4CAF50; color:white; cursor:pointer;">Выполнить</button>
+  </div>
+</div>
+
+<div id="gamesMenu">
+  <button class="gameBtn" id="maxBtn"><img src="max_icon.png" width="24" height="24" alt="MAX"> MAX</button>
+  <button class="gameBtn" id="temuBtn"><img src="temu_icon.png" width="24" height="24" alt="TEMU"> TEMU</button>
+</div>
+
+<audio id="audioPlayer" loop></audio>
+
+<!-- MAX Overlay -->
+<div id="overlay">
+  <h2>Установка MAX...</h2>
+  <div id="installBarContainer">
+    <div id="installBar">0%</div>
+  </div>
+  <button class="stopBtn">Остановить</button>
+</div>
+
+<!-- TEMU Overlay -->
+<div id="temuOverlay">
+  <img src="planet.png" alt="Планета">
+  <h2>Купите планету Земля за 999 тенге</h2>
+  <input type="text" id="temuCode" placeholder="Введите код">
+  <button id="temuConfirm">Подтвердить код</button>
+  <form id="temuForm">
+    <input type="text" placeholder="Куда отправить?">
+    <input type="text" placeholder="Ваш номер телефона">
+    <input type="text" placeholder="Ваш адрес">
+    <input type="text" placeholder="Ваша банковская карта">
+    <button type="button" id="temuSubmit">Отправить</button>
+  </form>
+</div>
+
+<script>
+// ====== MUSIC PLAYER ======
+const audio = document.getElementById('audioPlayer');
+const buttons = Array.from(document.querySelectorAll('.track-btn'));
+const muteBtn = document.getElementById('muteBtn');
+let trackSelected = false;
+let specialTrackEnabled = false;
+let semikTrackEnabled = false;
+
+buttons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    audio.src = btn.getAttribute('data-src');
+    audio.volume = 1;
+    audio.play().catch(()=>{});
+    trackSelected = true;
+    muteBtn.classList.add('active');
+    buttons.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+muteBtn.addEventListener('click', e=>{
+  if(!trackSelected){ e.preventDefault(); alert("Трек не включен!"); }
+});
+
+// ====== ADMIN & THEMES & CMD ======
+const adminBtn = document.getElementById('adminBtn');
+const adminPanel = document.getElementById('adminPanel');
+const adminPass = document.getElementById('adminPass');
+const confirmBtn = document.getElementById('confirmBtn');
+const gamesMenu = document.getElementById('gamesMenu');
+const themeControls = document.getElementById('themeControls');
+const logo = document.getElementById('logo');
+const cmdPanel = document.getElementById('cmdPanel');
+const cmdInput = document.getElementById('cmdInput');
+const cmdEnter = document.getElementById('cmdEnter');
+let christmasEnabled = false;
+let snowflakes = [];
+
+adminBtn.addEventListener('click', ()=>{ adminPanel.style.display='flex'; });
+confirmBtn.addEventListener('click', ()=>{
+  if(adminPass.value==='арлан_на_шампурах1488'){
+    gamesMenu.style.display='flex';
+    themeControls.style.display='flex';
+    cmdPanel.style.display='flex';
+    adminPanel.style.display='none';
+  } else alert('Неверный пароль!');
+});
+
+themeControls.querySelectorAll('.themeBtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(btn.id === 'christmasBtn'){
+      toggleChristmasTheme();
+      return;
+    }
+    document.body.style.background=btn.getAttribute('data-bg');
+    logo.style.background=`linear-gradient(90deg, ${btn.getAttribute('data-logo')}, ${btn.getAttribute('data-logo')}, #ffffff)`;
+    removeChristmas();
+  });
+});
+
+function toggleChristmasTheme(){
+  christmasEnabled = !christmasEnabled;
+  if(christmasEnabled){
+    document.body.style.background='#0b0b30';
+    logo.style.background='linear-gradient(90deg, #ff0000, #00ff00, #ffffff)';
+    createSnow();
+  } else {
+    removeChristmas();
+    document.body.style.background='#f1f1f1';
+    logo.style.background='linear-gradient(90deg, #8a2be2, #ff69b4, #ffffff)';
+  }
+}
+
+function createSnow(){
+  for(let i=0;i<50;i++){
+    const flake = document.createElement('div');
+    flake.className='snowflake';
+    flake.style.left=Math.random()*window.innerWidth+'px';
+    flake.style.fontSize=(10+Math.random()*20)+'px';
+    flake.style.animationDuration=(5+Math.random()*5)+'s';
+    flake.textContent='❄';
+    document.body.appendChild(flake);
+    snowflakes.push(flake);
+  }
+}
+
+function removeChristmas(){
+  snowflakes.forEach(f=>f.remove());
+  snowflakes=[];
+}
+
+cmdEnter.addEventListener('click', processCommand);
+cmdInput.addEventListener('keydown', e=>{ if(e.key==='Enter') processCommand(); });
+
+function processCommand(){
+  const cmd = cmdInput.value.trim().toLowerCase();
+  if(cmd==='/gladko'){
+    if(!specialTrackEnabled){
+      const btn7 = document.createElement('button');
+      btn7.className='track-btn';
+      btn7.dataset.src='specialTrack.mp3';
+      btn7.innerHTML='<img src="specialTrack.png" alt=""> Секретный трек';
+      document.body.insertBefore(btn7, muteBtn);
+      btn7.addEventListener('click', ()=>{
+        audio.src = btn7.dataset.src;
+        audio.volume = 1;
+        audio.play();
+        trackSelected = true;
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn7.classList.add('active');
+      });
+      specialTrackEnabled = true;
+      alert('Секретный трек активирован!');
+    } else alert('Секретный трек уже активирован!');
+  } else if(cmd==='/semik'){
+    if(!semikTrackEnabled){
+      const btn8 = document.createElement('button');
+      btn8.className='track-btn';
+      btn8.dataset.src='semikTrack.mp3';
+      btn8.innerHTML='<img src="semikTrack.png" alt=""> Ещё один секрет';
+      document.body.insertBefore(btn8, muteBtn);
+      btn8.addEventListener('click', ()=>{
+        audio.src = btn8.dataset.src;
+        audio.volume = 1;
+        audio.play();
+        trackSelected = true;
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn8.classList.add('active');
+      });
+      semikTrackEnabled = true;
+      alert('Второй секретный трек активирован!');
+    } else alert('Второй секретный трек уже активирован!');
+  } else if(cmd==='/script'){
+    alert('Скрипт выполнен! Можешь вставить сюда свой JS.');
+  } else {
+    alert('Команда не найдена!');
+  }
+  cmdInput.value='';
+}
+</script>
+</body>
+</html>
